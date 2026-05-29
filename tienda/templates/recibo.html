@@ -1,0 +1,79 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="max-w-3xl mx-auto px-4 py-12">
+    <!-- Icono de Éxito -->
+    <div class="flex flex-col items-center mb-10 text-center">
+        <div class="bg-emerald-100 text-emerald-600 p-5 rounded-full mb-6 animate-bounce">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-16 w-16" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+        </div>
+        <h2 class="text-4xl font-black text-gray-800 tracking-tight mb-2">¡Gracias por tu compra!</h2>
+        <p class="text-gray-500 font-medium">Tu pedido #{{ orden.id }} ha sido procesado exitosamente.</p>
+    </div>
+
+    <!-- Detalles del Recibo -->
+    <div class="bg-white rounded-3xl border border-gray-100 shadow-2xl overflow-hidden mb-10">
+        <div class="bg-gray-900 px-8 py-6 text-white flex justify-between items-center">
+            <div>
+                <p class="text-[10px] text-gray-400 font-black uppercase tracking-widest">Recibo de Venta</p>
+                <p class="text-sm font-bold">{{ orden.fecha|date:"d M, Y H:i" }}</p>
+            </div>
+            <div class="text-right">
+                <p class="text-[10px] text-gray-400 font-black uppercase tracking-widest">Cliente</p>
+                <p class="text-sm font-bold">{{ request.user.username }}</p>
+            </div>
+        </div>
+
+        <div class="p-8">
+            <table class="w-full mb-8">
+                <thead>
+                    <tr class="border-b border-gray-100 text-left">
+                        <th class="pb-4 text-xs font-black text-gray-400 uppercase tracking-widest">Producto</th>
+                        <th class="pb-4 text-xs font-black text-gray-400 uppercase tracking-widest text-center">Cant.</th>
+                        <th class="pb-4 text-xs font-black text-gray-400 uppercase tracking-widest text-right">Total</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-50">
+                    {% for detalle in detalles %}
+                    <tr>
+                        <td class="py-4">
+                            <p class="font-bold text-gray-800">{{ detalle.producto.nombre }}</p>
+                            <p class="text-xs text-gray-400">{{ detalle.producto.categoria.nombre }}</p>
+                        </td>
+                        <td class="py-4 text-center font-bold text-gray-600">
+                            {{ detalle.cantidad }}
+                        </td>
+                        <td class="py-4 text-right font-black text-gray-800">
+                            ${{ detalle.producto.precio }}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+
+            <div class="flex justify-between items-center pt-6 border-t border-gray-100">
+                <p class="text-xl font-black text-gray-800 uppercase tracking-tighter">Total Pagado</p>
+                <p class="text-4xl font-black text-blue-600 tracking-tighter">${{ orden.total }}</p>
+            </div>
+        </div>
+
+        <div class="bg-blue-50 px-8 py-4 text-center">
+            <p class="text-[10px] text-blue-600 font-black uppercase tracking-widest italic">
+                Este es un recibo digital generado por Ferretería ML
+            </p>
+        </div>
+    </div>
+
+    <!-- Acciones Finales -->
+    <div class="flex flex-col sm:flex-row gap-4 justify-center">
+        <a href="/dashboard/" class="bg-gray-800 text-white font-black px-10 py-4 rounded-2xl hover:bg-gray-900 transition-all text-sm uppercase tracking-widest text-center shadow-lg">
+            Volver a la Tienda
+        </a>
+        <button onclick="window.print()" class="bg-white text-gray-800 border-2 border-gray-800 font-black px-10 py-4 rounded-2xl hover:bg-gray-50 transition-all text-sm uppercase tracking-widest text-center">
+            Imprimir Recibo 🖨️
+        </button>
+    </div>
+</div>
+{% endblock %}

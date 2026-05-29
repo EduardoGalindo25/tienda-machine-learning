@@ -1,0 +1,294 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 py-8">
+
+    <!-- Navegación de Analítica -->
+    <div class="flex gap-4 mb-8 bg-white p-4 rounded-2xl border border-gray-100 shadow-sm overflow-x-auto text-center">
+        <a href="{% url 'admin_analitica' %}" class="px-6 py-2 rounded-xl font-bold text-sm text-gray-500 hover:bg-gray-50 transition-all whitespace-nowrap">
+            Segmentación de Clientes
+        </a>
+        <a href="{% url 'admin_inventario' %}" class="px-6 py-2 rounded-xl font-bold text-sm bg-indigo-600 text-white shadow-lg shadow-indigo-200 whitespace-nowrap">
+            Inteligencia de Inventario
+        </a>
+        <a href="{% url 'admin_almacen' %}" class="px-6 py-2 rounded-xl font-bold text-sm text-gray-500 hover:bg-gray-50 transition-all whitespace-nowrap">
+            Monitoreo de Almacén
+        </a>
+    </div>
+
+    <!-- Encabezado de Inventario -->
+    <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-6 mb-10">
+        <div class="flex items-center gap-4">
+            <div class="bg-gradient-to-br from-indigo-600 to-blue-700 p-3 rounded-2xl shadow-xl">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
+                </svg>
+            </div>
+            <div>
+                <h2 class="text-3xl font-black text-gray-800 tracking-tight">Inteligencia de Inventario y Ventas</h2>
+                <p class="text-gray-500 font-medium">Análisis de tendencias y predicción de demanda mediante Regresión Lineal</p>
+            </div>
+        </div>
+        <div class="flex gap-4">
+            <div class="bg-blue-900 px-6 py-3 rounded-2xl text-white shadow-lg">
+                <p class="text-[10px] font-black text-blue-300 uppercase tracking-widest mb-0.5">Venta Predicha (Próx. Periodo)</p>
+                <p class="text-xl font-black">${{ prediccion }}</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Grid de Gráficas Principales -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-12">
+        <!-- Gráfica de Tendencia (Líneas) -->
+        <div class="bg-white p-6 rounded-3xl border border-gray-100 shadow-sm">
+            <h3 class="text-lg font-bold text-gray-800 mb-4 flex items-center gap-2">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-blue-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 12l3-3 3 3 4-4M8 21l4-4 4 4M3 4h18M4 4h16v12a1 1 0 01-1 1H5a1 1 0 01-1-1V4z" />
+                </svg>
+                Tendencia de Ventas (Líneas)
+            </h3>
+            <div class="bg-gray-50 rounded-2xl p-4">
+                <canvas id="lineChart" height="250"></canvas>
+            </div>
+        </div>
+
+        <!-- Gráfica de Barras (Categorías) -->
+        <div class="bg-white p-6 rounded-3xl border border-gray-100 shadow-sm">
+            <h3 class="text-lg font-bold text-gray-800 mb-4 flex items-center gap-2">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-orange-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+                </svg>
+                Ventas por Categoría (Barras)
+            </h3>
+            <div class="bg-gray-50 rounded-2xl p-4">
+                <canvas id="barChart" height="250"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- Gráfica de Distribución (Pastel) - Centrada -->
+    <div class="flex justify-center mb-12">
+        <div class="bg-white p-6 rounded-3xl border border-gray-100 shadow-sm w-full lg:w-1/2">
+            <h3 class="text-lg font-bold text-gray-800 mb-4 flex items-center gap-2">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-purple-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 3.055A9.001 9.001 0 1020.945 13H11V3.055z" />
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.488 9H15V3.512A9.025 9.025 0 0120.488 9z" />
+                </svg>
+                Distribución de Ventas (Pastel)
+            </h3>
+            <div class="bg-gray-50 rounded-2xl p-4 flex justify-center">
+                <canvas id="pieChart" height="250"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-12">
+        <!-- Top 5 Productos -->
+        <div class="bg-white rounded-3xl border border-gray-100 shadow-sm overflow-hidden">
+            <div class="px-6 py-4 bg-emerald-50 border-b border-emerald-100">
+                <h3 class="font-bold text-emerald-800 flex items-center gap-2">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z" />
+                    </svg>
+                    Top 5: Productos Estrella
+                </h3>
+            </div>
+            <table class="w-full text-left">
+                <tbody class="divide-y divide-gray-50">
+                    {% for p in top %}
+                    <tr class="hover:bg-gray-50 transition-colors">
+                        <td class="px-6 py-4">
+                            <p class="font-bold text-gray-800 text-sm">{{ p.producto__nombre }}</p>
+                            <p class="text-[10px] text-gray-400 uppercase font-black">{{ p.producto__categoria__nombre }}</p>
+                        </td>
+                        <td class="px-6 py-4 text-right">
+                            <span class="bg-emerald-100 text-emerald-700 text-[10px] font-black px-2 py-1 rounded-lg">
+                                {{ p.total_vendido }} UNIDADES
+                            </span>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Productos con Baja Rotación -->
+        <div class="bg-white rounded-3xl border border-gray-100 shadow-sm overflow-hidden">
+            <div class="px-6 py-4 bg-red-50 border-b border-red-100">
+                <h3 class="font-bold text-red-800 flex items-center gap-2">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                    </svg>
+                    Alerta: Baja Rotación (Riesgo Inventario)
+                </h3>
+            </div>
+            <table class="w-full text-left">
+                <tbody class="divide-y divide-gray-50">
+                    {% for p in peores %}
+                    <tr class="hover:bg-gray-50 transition-colors">
+                        <td class="px-6 py-4">
+                            <p class="font-bold text-gray-800 text-sm">{{ p.nombre }}</p>
+                            <p class="text-[10px] text-gray-400 font-bold">STOCK ACTUAL: {{ p.stock }}</p>
+                        </td>
+                        <td class="px-6 py-4 text-right">
+                            <span class="bg-red-100 text-red-700 text-[10px] font-black px-2 py-1 rounded-lg">
+                                {{ p.ventas }} VENTAS
+                            </span>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Sección de Reflexión Estratégica -->
+    <div class="bg-gray-900 rounded-3xl p-10 text-white shadow-2xl relative overflow-hidden">
+        <div class="absolute top-0 right-0 p-8 opacity-10">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-40 w-40" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
+            </svg>
+        </div>
+        <h3 class="text-2xl font-black mb-8 text-orange-400">Preguntas de Reflexión del Negocio</h3>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-10 relative z-10">
+            <div>
+                <p class="text-orange-200 font-black uppercase text-xs tracking-widest mb-2">¿Qué categoría genera más ganancias?</p>
+                <p class="text-sm text-gray-300">Según la distribución de ventas, la categoría dominante es analizada en tiempo real en la gráfica de pastel superior. Históricamente, el volumen se concentra en productos de alta rotación como Herramientas manuales.</p>
+            </div>
+            <div>
+                <p class="text-orange-200 font-black uppercase text-xs tracking-widest mb-2">¿Qué productos necesitan promoción?</p>
+                <p class="text-sm text-gray-300">Aquellos listados en la tabla de <strong>Baja Rotación</strong>. Tienen stock inmovilizado que genera costos de almacenamiento sin retorno de inversión inmediato.</p>
+            </div>
+            <div>
+                <p class="text-orange-200 font-black uppercase text-xs tracking-widest mb-2">¿Cómo ayuda la predicción de ventas?</p>
+                <p class="text-sm text-gray-300">Utilizando <strong>Regresión Lineal</strong>, estimamos que venderemos ${{ prediccion }} en el próximo ciclo, permitiendo al gerente financiero preparar el flujo de caja con antelación.</p>
+            </div>
+            <div>
+                <p class="text-orange-200 font-black uppercase text-xs tracking-widest mb-2">¿Cómo evitar sobreinventario?</p>
+                <p class="text-sm text-gray-300">Cruzando la predicción de demanda con el stock actual. No debemos reabastecer productos con baja rotación aunque el proveedor ofrezca descuentos, priorizando la liquidez.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Script de Chart.js -->
+    {{ datos_graficas_json|json_script:"datos-graficas-data" }}
+    <script>
+    (function() {
+        console.log("Iniciando carga de gráficas Chart.js...");
+        
+        const dataElement = document.getElementById('datos-graficas-data');
+        if (!dataElement) {
+            console.error("Error: No se encontró el elemento con ID 'datos-graficas-data'");
+            return;
+        }
+
+        const datosJSON = JSON.parse(dataElement.textContent);
+        console.log("Datos cargados correctamente:", datosJSON);
+        
+        const tendenciaData = datosJSON.tendencia;
+        const categoriasData = datosJSON.categorias;
+
+        // Configuración global
+        Chart.defaults.font.family = "'Poppins', sans-serif";
+        Chart.defaults.color = '#6b7280';
+
+        try {
+            // 1. Gráfica de Tendencia (Line)
+            const ctxLine = document.getElementById('lineChart').getContext('2d');
+            new Chart(ctxLine, {
+                type: 'line',
+                data: {
+                    labels: tendenciaData.labels,
+                    datasets: [{
+                        label: 'Ventas Diarias ($)',
+                        data: tendenciaData.data,
+                        borderColor: '#3b82f6',
+                        backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                        borderWidth: 3,
+                        tension: 0.4,
+                        fill: true,
+                        pointBackgroundColor: '#ffffff',
+                        pointBorderColor: '#3b82f6',
+                        pointBorderWidth: 2,
+                        pointRadius: 4,
+                        pointHoverRadius: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        y: { beginAtZero: true, grid: { borderDash: [2, 4], color: '#f3f4f6' } },
+                        x: { grid: { display: false } }
+                    }
+                }
+            });
+            console.log("Gráfica de tendencia renderizada.");
+
+            // 2. Gráfica de Barras (Bar)
+            const ctxBar = document.getElementById('barChart').getContext('2d');
+            new Chart(ctxBar, {
+                type: 'bar',
+                data: {
+                    labels: categoriasData.labels,
+                    datasets: [{
+                        label: 'Ventas Totales ($)',
+                        data: categoriasData.data,
+                        backgroundColor: [
+                            'rgba(249, 115, 22, 0.8)', 'rgba(168, 85, 247, 0.8)',
+                            'rgba(236, 72, 153, 0.8)', 'rgba(14, 165, 233, 0.8)',
+                            'rgba(16, 185, 129, 0.8)'
+                        ],
+                        borderRadius: 8
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        y: { beginAtZero: true, grid: { borderDash: [2, 4], color: '#f3f4f6' } },
+                        x: { grid: { display: false } }
+                    }
+                }
+            });
+            console.log("Gráfica de categorías renderizada.");
+
+            // 3. Gráfica de Pastel (Pie)
+            const ctxPie = document.getElementById('pieChart').getContext('2d');
+            new Chart(ctxPie, {
+                type: 'doughnut',
+                data: {
+                    labels: categoriasData.labels,
+                    datasets: [{
+                        data: categoriasData.data,
+                        backgroundColor: [
+                            'rgba(249, 115, 22, 0.9)', 'rgba(168, 85, 247, 0.9)',
+                            'rgba(236, 72, 153, 0.9)', 'rgba(14, 165, 233, 0.9)',
+                            'rgba(16, 185, 129, 0.9)'
+                        ],
+                        borderWidth: 0,
+                        hoverOffset: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '60%',
+                    plugins: {
+                        legend: {
+                            position: 'right',
+                            labels: { boxWidth: 12, usePointStyle: true, padding: 20 }
+                        }
+                    }
+                }
+            });
+            console.log("Gráfica de pastel renderizada.");
+        } catch (e) {
+            console.error("Error al renderizar las gráficas:", e);
+        }
+    })();
+    </script>
+</div>
+{% endblock %}

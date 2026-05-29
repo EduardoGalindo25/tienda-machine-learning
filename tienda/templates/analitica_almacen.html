@@ -1,0 +1,254 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 py-8">
+
+    <!-- Navegación de Analítica -->
+    <div class="flex gap-4 mb-8 bg-white p-4 rounded-2xl border border-gray-100 shadow-sm overflow-x-auto">
+        <a href="{% url 'admin_analitica' %}" class="px-6 py-2 rounded-xl font-bold text-sm text-gray-500 hover:bg-gray-50 transition-all whitespace-nowrap">
+            Segmentación de Clientes
+        </a>
+        <a href="{% url 'admin_inventario' %}" class="px-6 py-2 rounded-xl font-bold text-sm text-gray-500 hover:bg-gray-50 transition-all whitespace-nowrap">
+            Inteligencia de Inventario
+        </a>
+        <a href="{% url 'admin_almacen' %}" class="px-6 py-2 rounded-xl font-bold text-sm bg-gray-800 text-white shadow-lg shadow-gray-200 whitespace-nowrap">
+            Monitoreo de Almacén
+        </a>
+    </div>
+
+    <!-- Encabezado de Almacén -->
+    <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-6 mb-10">
+        <div class="flex items-center gap-4">
+            <div class="bg-gradient-to-br from-gray-700 to-gray-900 p-3 rounded-2xl shadow-xl">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
+                </svg>
+            </div>
+            <div>
+                <h2 class="text-3xl font-black text-gray-800 tracking-tight">Monitoreo de Movimiento de Almacén</h2>
+                <p class="text-gray-500 font-medium">Detección automática de anomalías y gestión de resurtido</p>
+            </div>
+        </div>
+        <div class="flex gap-4">
+            <a href="{% url 'registrar_movimiento' %}" class="bg-green-600 hover:bg-green-700 text-white px-6 py-4 rounded-2xl font-black text-sm shadow-xl shadow-green-200 transition-all flex items-center gap-3">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
+                </svg>
+                REGISTRAR MOVIMIENTO
+            </a>
+            <a href="{% url 'reporte_pdf' %}" class="bg-indigo-600 hover:bg-indigo-700 text-white px-8 py-4 rounded-2xl font-black text-sm shadow-xl shadow-indigo-200 transition-all flex items-center gap-3 animate-bounce">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                </svg>
+                DESCARGAR REPORTE PDF
+            </a>
+        </div>
+    </div>
+
+    <!-- Indicadores KPI (Semáforos) -->
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-12">
+        <div class="bg-white p-6 rounded-3xl border border-gray-100 shadow-sm relative overflow-hidden">
+            <div class="absolute top-0 right-0 w-2 h-full {% if kpis.criticos > 10 %}bg-red-500{% else %}bg-orange-500{% endif %}"></div>
+            <p class="text-gray-400 font-bold text-xs uppercase tracking-widest mb-2">Productos Críticos</p>
+            <h3 class="text-4xl font-black text-gray-800">{{ kpis.criticos }}</h3>
+            <p class="text-[10px] font-bold text-red-500 mt-2 flex items-center gap-1">
+                <span class="h-2 w-2 bg-red-500 rounded-full animate-ping"></span>
+                ACCIÓN REQUERIDA
+            </p>
+        </div>
+        <div class="bg-white p-6 rounded-3xl border border-gray-100 shadow-sm relative overflow-hidden">
+            <div class="absolute top-0 right-0 w-2 h-full bg-emerald-500"></div>
+            <p class="text-gray-400 font-bold text-xs uppercase tracking-widest mb-2">Salud de Inventario</p>
+            <h3 class="text-4xl font-black text-emerald-600">{{ kpis.salud }}%</h3>
+            <div class="mt-4 h-1.5 w-full bg-gray-100 rounded-full">
+                <div class="h-full bg-emerald-500" style="width: {{ kpis.salud }}%"></div>
+            </div>
+        </div>
+        <div class="bg-white p-6 rounded-3xl border border-gray-100 shadow-sm relative overflow-hidden">
+            <div class="absolute top-0 right-0 w-2 h-full bg-blue-500"></div>
+            <p class="text-gray-400 font-bold text-xs uppercase tracking-widest mb-2">Sin Movimiento</p>
+            <h3 class="text-4xl font-black text-gray-800">{{ kpis.sin_movimiento }}</h3>
+            <p class="text-[10px] text-gray-400 mt-2 italic">Productos con 0 ventas</p>
+        </div>
+        <div class="bg-white p-6 rounded-3xl border border-gray-100 shadow-sm relative overflow-hidden">
+            <div class="absolute top-0 right-0 w-2 h-full bg-gray-800"></div>
+            <p class="text-gray-400 font-bold text-xs uppercase tracking-widest mb-2">Total Catálogo</p>
+            <h3 class="text-4xl font-black text-gray-800">{{ kpis.total }}</h3>
+            <p class="text-[10px] text-gray-400 mt-2">SKUs Únicos</p>
+        </div>
+    </div>
+
+    <!-- SECCIÓN DE MOVIMIENTOS (REQUERIMIENTO PASO 1 Y ESCENARIO) -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-10 mb-12">
+        
+        <!-- Tabla Resumen: Entradas vs Salidas (Escenario de la Actividad) -->
+        <div class="bg-white rounded-3xl border border-gray-100 shadow-sm overflow-hidden flex flex-col">
+            <div class="px-8 py-6 bg-indigo-900 flex justify-between items-center text-white">
+                <div>
+                    <h3 class="text-xl font-bold">Resumen de Movimiento de Inventario</h3>
+                    <p class="text-[10px] text-indigo-300 font-bold uppercase tracking-widest mt-1">Cumplimiento de Escenario: Producto | Entradas | Salidas | Stock</p>
+                </div>
+            </div>
+            <div class="overflow-x-auto flex-grow">
+                <table class="w-full text-left">
+                    <thead>
+                        <tr class="text-xs font-black text-gray-400 uppercase tracking-widest border-b border-gray-50">
+                            <th class="px-8 py-4">Producto</th>
+                            <th class="px-8 py-4 text-center">Entradas</th>
+                            <th class="px-8 py-4 text-center">Salidas</th>
+                            <th class="px-8 py-4 text-center">Stock Actual</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-50">
+                        {% for item in resumen_almacen %}
+                        <tr class="hover:bg-gray-50 transition-colors">
+                            <td class="px-8 py-4 font-bold text-gray-800 text-sm">{{ item.nombre }}</td>
+                            <td class="px-8 py-4 text-center">
+                                <span class="bg-emerald-100 text-emerald-700 text-xs font-black px-3 py-1 rounded-full">+{{ item.entradas }}</span>
+                            </td>
+                            <td class="px-8 py-4 text-center">
+                                <span class="bg-blue-100 text-blue-700 text-xs font-black px-3 py-1 rounded-full">-{{ item.salidas }}</span>
+                            </td>
+                            <td class="px-8 py-4 text-center font-black text-gray-800">{{ item.stock }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="4" class="px-8 py-10 text-center text-gray-400 font-medium">No hay movimientos registrados para mostrar el resumen.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Historial Reciente de Almacén -->
+        <div class="bg-white rounded-3xl border border-gray-100 shadow-sm overflow-hidden flex flex-col">
+            <div class="px-8 py-6 bg-gray-800 flex justify-between items-center text-white">
+                <h3 class="text-xl font-bold">Historial Reciente de Operaciones</h3>
+                <span class="bg-gray-700 text-[10px] font-black px-3 py-1 rounded-full uppercase">Últimos 10 registros</span>
+            </div>
+            <div class="overflow-x-auto flex-grow">
+                <table class="w-full text-left">
+                    <thead>
+                        <tr class="text-xs font-black text-gray-400 uppercase tracking-widest border-b border-gray-50">
+                            <th class="px-6 py-4">Fecha</th>
+                            <th class="px-6 py-4">Producto</th>
+                            <th class="px-6 py-4">Tipo</th>
+                            <th class="px-6 py-4 text-center">Cant.</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-50">
+                        {% for m in ultimos_movimientos %}
+                        <tr class="hover:bg-gray-50 transition-colors">
+                            <td class="px-6 py-4 text-[10px] font-bold text-gray-400">{{ m.fecha|date:"d/m H:i" }}</td>
+                            <td class="px-6 py-4 font-bold text-gray-800 text-xs">{{ m.producto.nombre|truncatechars:30 }}</td>
+                            <td class="px-6 py-4">
+                                <span class="text-[9px] font-black px-2 py-0.5 rounded
+                                    {% if m.tipo == 'ENTRADA' %}bg-emerald-100 text-emerald-700
+                                    {% elif m.tipo == 'SALIDA' %}bg-blue-100 text-blue-700
+                                    {% elif m.tipo == 'DEVOLUCION' %}bg-purple-100 text-purple-700
+                                    {% else %}bg-gray-100 text-gray-600{% endif %}">
+                                    {{ m.get_tipo_display|upper }}
+                                </span>
+                            </td>
+                            <td class="px-6 py-4 text-center font-black text-gray-700 text-xs">{{ m.cantidad }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="4" class="px-8 py-10 text-center text-gray-400 font-medium">Inicia capturando un movimiento para ver el historial.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-10 mb-12">
+        <!-- Gráfica Horizontal de Demanda -->
+        <div class="bg-white p-8 rounded-3xl border border-gray-100 shadow-sm">
+            <h3 class="text-xl font-bold text-gray-800 mb-6 flex items-center gap-2">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-indigo-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
+                </svg>
+                Artículos de Alta Demanda (Salidas)
+            </h3>
+            <div class="bg-gray-50 p-4 rounded-2xl">
+                <img src="{{ grafica_top }}" alt="Top Demanda" class="w-full h-auto rounded-xl shadow-inner">
+            </div>
+        </div>
+
+        <!-- Tabla de Alertas de Resurtido -->
+        <div class="bg-white rounded-3xl border border-gray-100 shadow-sm overflow-hidden flex flex-col">
+            <div class="px-8 py-6 bg-red-600 flex justify-between items-center text-white">
+                <h3 class="text-xl font-bold">Alertas Inteligentes</h3>
+                <span class="bg-white text-red-600 text-[10px] font-black px-3 py-1 rounded-full uppercase">Priority: High</span>
+            </div>
+            <div class="overflow-x-auto flex-grow">
+                <table class="w-full text-left">
+                    <thead>
+                        <tr class="text-xs font-black text-gray-400 uppercase tracking-widest border-b border-gray-50">
+                            <th class="px-8 py-4">Producto</th>
+                            <th class="px-8 py-4">Stock</th>
+                            <th class="px-8 py-4">Estado</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-50">
+                        {% for a in alertas %}
+                        <tr class="hover:bg-gray-50 transition-colors">
+                            <td class="px-8 py-4 font-bold text-gray-800 text-sm">{{ a.nombre }}</td>
+                            <td class="px-8 py-4 font-black 
+                                {% if a.stock < 5 %}text-red-600
+                                {% elif a.stock < 10 %}text-yellow-500
+                                {% else %}text-green-600{% endif %}">
+                                {{ a.stock }}
+                            </td>
+                            <td class="px-8 py-4">
+                                {% if a.stock == 0 %}
+                                    <span class="bg-red-100 text-red-700 text-[10px] font-black px-2 py-1 rounded">CRÍTICO / AGOTADO</span>
+                                {% elif a.stock < 5 %}
+                                    <span class="bg-red-100 text-red-700 text-[10px] font-black px-2 py-1 rounded">BAJO STOCK</span>
+                                {% else %}
+                                    <span class="bg-yellow-100 text-yellow-700 text-[10px] font-black px-2 py-1 rounded">RESURTIR PRONTO</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Preguntas de Reflexión (REQUERIMIENTO PROFESOR) -->
+    <div class="bg-white p-10 rounded-3xl border border-gray-100 shadow-sm">
+        <h3 class="text-2xl font-black text-gray-800 mb-10">Análisis del Gestor de Almacén</h3>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-12">
+            <div class="flex gap-4">
+                <span class="flex-shrink-0 w-10 h-10 bg-gray-800 text-white rounded-full flex items-center justify-center font-black">1</span>
+                <div>
+                    <p class="font-bold text-gray-800 mb-2">¿Qué productos requieren resurtido?</p>
+                    <p class="text-sm text-gray-500 leading-relaxed">Principalmente los {{ kpis.criticos }} artículos identificados con stock menor a 10 unidades. El sistema prioriza los agotados (Stock 0) por riesgo de pérdida de ventas inmediata.</p>
+                </div>
+            </div>
+            <div class="flex gap-4">
+                <span class="flex-shrink-0 w-10 h-10 bg-gray-800 text-white rounded-full flex items-center justify-center font-black">2</span>
+                <div>
+                    <p class="font-bold text-gray-800 mb-2">¿Qué artículos tienen baja rotación?</p>
+                    <p class="text-sm text-gray-500 leading-relaxed">Se han detectado {{ kpis.sin_movimiento }} productos sin ninguna transacción registrada. Estos artículos ocupan espacio físico y capital sin generar retorno.</p>
+                </div>
+            </div>
+            <div class="flex gap-4">
+                <span class="flex-shrink-0 w-10 h-10 bg-gray-800 text-white rounded-full flex items-center justify-center font-black">3</span>
+                <div>
+                    <p class="font-bold text-gray-800 mb-2">¿Cómo ayuda la IA al almacén?</p>
+                    <p class="text-sm text-gray-500 leading-relaxed">Permite automatizar el monitoreo de miles de SKUs simultáneamente, emitiendo alertas preventivas basadas en tendencias de demanda en lugar de conteos manuales.</p>
+                </div>
+            </div>
+            <div class="flex gap-4">
+                <span class="flex-shrink-0 w-10 h-10 bg-gray-800 text-white rounded-full flex items-center justify-center font-black">4</span>
+                <div>
+                    <p class="font-bold text-gray-800 mb-2">¿Qué decisiones puede tomar la empresa?</p>
+                    <p class="text-sm text-gray-500 leading-relaxed">Liquidación de stock sin movimiento para liberar espacio, compras anticipadas de los "Top Demandados" y optimización logística del flujo de entradas y salidas.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
